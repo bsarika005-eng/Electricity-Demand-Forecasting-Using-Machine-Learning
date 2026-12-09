@@ -1,0 +1,55 @@
+import pandas as pd 
+from sklearn.model_selec on import train_test_split 
+from dateu l.parser import parse 
+import matplotlib as mpl  
+import seaborn as sns 
+import matplotlib.pyplot as plt 
+from statsmodels.tsa.seasonal  
+import seasonal_decompose 
+from dateme import dateme as dt 
+import numpy as np 
+import math from sklearn import preprocessing 
+df = pd.read_csv("Electric_Produc on.csv", parse_dates=['DATE']) 
+df['DATE'].dtypes 
+df.head() 
+x = df["DATE"] 
+y = df["Value"] 
+plt.rcParams["figure.figsize"] = (18,5) 
+plt.plot(x,y) 
+plt.show() 
+df.isna().sum() 
+df.describe() 
+df = pd.read_csv("Electric_Produc on.csv", parse_dates=['DATE'], index_col='DATE') 
+result_mul = seasonal_decompose(df['Value'], model='mul plica ve', extrapolate_trend='freq') 
+result_add = seasonal_decompose(df['Value'], model='addi ve', extrapolate_trend='freq') 
+plt.rcParams.update({'figure.figsize': (10,10)}) 
+result_mul.plot().sup tle('Mul plica ve Decompose', fontsize=22) 
+result_add.plot().sup tle('Addi ve Decompose', fontsize=22) 
+plt.show() 
+df_reconstructed = pd.concat([result_mul.seasonal, result_mul.trend, result_mul.resid, 
+result_mul.observed], axis=1) 
+df_reconstructed.columns = ['seas', 'trend', 'resid', 'actual_values'] df_reconstructed.head() 
+from statsmodels.tsa.statespace.sarimax import SARIMAX 
+model = SARIMAX(df, order=(1, 1, 1), seasonal_order=(1,1,1,12)) 
+model_fit = model.fit(disp=False) 
+predic on = [] 
+for i in range(12): 
+yhat = model_fit.predict(len(df) + i-1) 
+predic on.append([yhat.index[0], yhat.iloc[0]]) 
+print(yhat) 
+yhat.index[0] 
+print(predic on) 
+df2 = pd.DataFrame(predic on, columns = ['DATE', 'Value']) 
+display(df2) 
+df2['DATE'].dtypes 
+df = df.reset_index() 
+Df 
+result = pd.concat([df, df2], ignore_index=True, axis = 0) 
+Result
+df_predicted = pd.DataFrame(data=result) 
+df_predicted 
+x2 = df2["DATE"] 
+y2 = df2["Value"] 
+plt.rcParams["figure.figsize"] = (20,6) 
+plt.plot(x,y) 
+plt.plot(x2,y2)
